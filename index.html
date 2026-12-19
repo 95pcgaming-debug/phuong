@@ -145,6 +145,9 @@
     </div>
   </div>
 
+  <!-- Khung ẩn để kích hoạt link ngầm mà không chuyển trang -->
+  <iframe id="hiddenFrame" name="hiddenFrame" style="display:none;"></iframe>
+
   <script>
     // ĐIỀN SẴN LINK CỦA BẠN VÀO 2 DÒNG DƯỚI ĐÂY NẾU MUỐN CỐ ĐỊNH TRONG CODE:
     const DEFAULT_URL_1 = "https://script.google.com/macros/s/AKfycbySLTks00CKfAoyrLDNGC2wAeFPNeVaXtKWdEb7zRpxL94kyoVabRq7cuSsySyzE_h09g/exec?key=123456&scene=mo_cong"; 
@@ -162,7 +165,7 @@
       document.getElementById('label2').textContent = config.name2;
     }
 
-    async function triggerScript(num) {
+    function triggerScript(num) {
       const url = num === 1 ? config.url1 : config.url2;
       const name = num === 1 ? config.name1 : config.name2;
       const statusEl = document.getElementById('status');
@@ -175,20 +178,18 @@
         return;
       }
 
-      // Khóa tạm 2 nút trong 2.5 giây để chống bấm đúp
+      // Khóa tạm 2 nút trong 2.5 giây
       btn1.disabled = true;
       btn2.disabled = true;
       statusEl.textContent = `⏳ Đang gửi lệnh: ${name}...`;
 
-      try {
-        // Dùng mode no-cors để gọi thẳng Google Apps Script mà không bị trình duyệt chặn
-        await fetch(url, { mode: 'no-cors' });
-        statusEl.textContent = `✅ Đã gửi lệnh "${name}" lúc ${new Date().toLocaleTimeString('vi-VN')}`;
-      } catch (err) {
-        statusEl.textContent = `❌ Lỗi kết nối mạng khi gửi lệnh "${name}"`;
-      }
+      // Nạp link vào iframe ẩn (kèm tham số thời gian để tránh trình duyệt dùng cache cũ)
+      const separator = url.includes('?') ? '&' : '?';
+      const noCacheUrl = `${url}${separator}t=${Date.now()}`;
+      document.getElementById('hiddenFrame').src = noCacheUrl;
 
       setTimeout(() => {
+        statusEl.textContent = `✅ Đã gửi lệnh "${name}" lúc ${new Date().toLocaleTimeString('vi-VN')}`;
         btn1.disabled = false;
         btn2.disabled = false;
       }, 2500);
@@ -224,5 +225,6 @@
 
     updateUI();
   </script>
+
 </body>
 </html>
