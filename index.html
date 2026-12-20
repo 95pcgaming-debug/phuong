@@ -190,11 +190,11 @@
 
       setTimeout(() => {
         statusEl.textContent = `✅ Đã gửi lệnh "${name}" lúc ${new Date().toLocaleTimeString('vi-VN')}`;
+        window.open('', '_self', '');
+        window.close();
         btn1.disabled = false;
         btn2.disabled = false;
-      }, 2500);
-      window.open('', '_self', '');
-      window.close();
+      }, 2500);      
     }
 
     function openSettings() {
